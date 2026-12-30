@@ -44,3 +44,6 @@ html body.app-home #td-header-container .td-h .td-ib.td-burger { background: rgb
 html body.app-home #td-header-container .td-burger i { color: #fff !important; }
 html body.app-home .tb, html body.app-home .tb :not(select):not(option) { color: #fff !important; }
 html body.app-home #grid .sheet iframe { width: 794px !important; min-width: 794px !important; max-width: none !important; height: 1123px !important; }
+
+html body.app-home #grid .pin { padding: 0 !important; overflow: hidden; }
+html body.app-home #grid .pin .info { padding: 10px 12px !important; }

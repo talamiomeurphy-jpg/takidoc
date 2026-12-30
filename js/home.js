@@ -20,7 +20,7 @@ const getDoc=id=>DC.has(id)?Promise.resolve(DC.get(id)):new Promise(res=>{(Q.get
 async function flush(){const ids=[...Q.keys()].slice(0,10),w=ids.map(i=>[i,Q.get(i)]);ids.forEach(i=>Q.delete(i));let rows=[],ok=true;
   try{const {data,error}=await S.sb.from('templates').select('id,html_structure,css_styles').in('id',ids);if(error)throw error;rows=data||[]}catch(e){ok=false;console.warn('Aperçu indisponible :',e.message||e)}
   const m=new Map(rows.map(r=>[String(r.id),r]));w.forEach(([i,rs])=>{const r=m.get(i),d=r?srcdoc(r):null;if(ok)DC.set(i,d);rs.forEach(f=>f(d))});if(Q.size)qt=setTimeout(flush,30)}
-function htmlPreview(c){const id=String(c._t.id);getDoc(id).then(d=>{if(!d||c._f||!c.isConnected||!c._v)return;const f=document.createElement('iframe');f.setAttribute('sandbox','');f.tabIndex=-1;f.title='Aperçu : '+c._t.name;f.setAttribute('aria-hidden','true');f.srcdoc=d;
+function htmlPreview(c){const id=String(c._t.id);getDoc(id).then(d=>{if(!d||c._f||!c.isConnected||!c._v)return;const f=document.createElement('iframe');f.setAttribute('sandbox','allow-same-origin');f.tabIndex=-1;f.title='Aperçu : '+c._t.name;f.setAttribute('aria-hidden','true');f.srcdoc=d;
   f.onload=()=>c._s.classList.add('ready');setTimeout(()=>f.isConnected&&c._s.classList.add('ready'),5000);c._f=f;c._s.append(f)})}
 function mount(c){if(c._m)return;c._m=1;const t=c._t;if(t.preview_image_url){const im=new Image();im.alt='Aperçu du document '+t.name;im.decoding='async';im.referrerPolicy='no-referrer';
   im.onload=()=>c._s.classList.add('ready');im.onerror=()=>{im.remove();c._m=0;c._img=0;c._m=1;htmlPreview(c)};im.src=t.preview_image_url;c._s.append(im)}else htmlPreview(c)}
