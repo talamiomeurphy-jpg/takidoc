@@ -14,7 +14,7 @@ let tt;const toast=(m,e)=>{const t=$('#toast');t.textContent=m;t.classList.toggl
 
 /* ---------- Aperçus : image Supabase, sinon rendu réel HTML/CSS du modèle ---------- */
 const DC=new Map(),Q=new Map();let qt;
-const srcdoc=r=>{const h=String(r.html_structure||'').trim();if(!h)return null;const css=String(r.css_styles||'').replace(/<\/style/gi,'<\\/style'),b=`<style>html,body{margin:0;background:#fff;overflow:hidden}*{box-sizing:border-box}</style><style>${css}</style>`;
+const srcdoc=r=>{const h=String(r.html_structure||'').trim();if(!h)return null;const css=String(r.css_styles||'').replace(/<\/style/gi,'<\\/style'),b=`<style>html,body{margin:0;background:#fff;overflow:hidden}*{box-sizing:border-box}</style><style>${css.replace(/@media[^{]*max-width[^{]*\{/gi,'@media not all{')}</style><style>html,body{width:794px!important;min-width:794px!important}</style>`;
   return /<\/head\s*>/i.test(h)?h.replace(/<\/head\s*>/i,b+'</head>'):`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">${b}</head><body>${h}</body></html>`};
 const getDoc=id=>DC.has(id)?Promise.resolve(DC.get(id)):new Promise(res=>{(Q.get(id)||Q.set(id,[]).get(id)).push(res);clearTimeout(qt);qt=setTimeout(flush,60)});
 async function flush(){const ids=[...Q.keys()].slice(0,10),w=ids.map(i=>[i,Q.get(i)]);ids.forEach(i=>Q.delete(i));let rows=[],ok=true;

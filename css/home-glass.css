@@ -43,3 +43,4 @@ html body.app-home .ft { background: rgba(255,255,255,.92) !important; }
 html body.app-home #td-header-container .td-h .td-ib.td-burger { background: rgba(255,255,255,.18) !important; border: 1px solid rgba(255,255,255,.35) !important; color: #fff !important; }
 html body.app-home #td-header-container .td-burger i { color: #fff !important; }
 html body.app-home .tb, html body.app-home .tb :not(select):not(option) { color: #fff !important; }
+html body.app-home #grid .sheet iframe { width: 794px !important; min-width: 794px !important; max-width: none !important; height: 1123px !important; }
