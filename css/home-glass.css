@@ -40,3 +40,6 @@ html body.app-home .ft { background: rgba(255,255,255,.92) !important; }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html body.app-home #td-header-container .td-h, html body.app-home #chipsBar, html body.app-home .tab { background: #141c3a !important; } }
+html body.app-home #td-header-container .td-h .td-ib.td-burger { background: rgba(255,255,255,.18) !important; border: 1px solid rgba(255,255,255,.35) !important; color: #fff !important; }
+html body.app-home #td-header-container .td-burger i { color: #fff !important; }
+html body.app-home .tb, html body.app-home .tb :not(select):not(option) { color: #fff !important; }
