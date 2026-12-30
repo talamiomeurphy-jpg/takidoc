@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta name="description" content="Éditeur TakiDoc : personnalisez votre document en direct, avec Taki à vos côtés.">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Éditeur — TakiDoc</title>
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="manifest" href="site.webmanifest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/taki/taki.css">
+<link rel="stylesheet" href="css/taki/taki-animations.css">
+<link rel="stylesheet" href="css/app-editor.css">
+<link rel="stylesheet" href="css/editor-responsive.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/editor-v2.css">
+</head>
+<body class="app-editor">
+<div class="app" id="app">
+
+  <!-- ===== Barre d'application ===== -->
+  <header class="appbar">
+    <a class="ab-btn ic" id="ab-back" href="index.html" title="Retour" aria-label="Retour"><i class="fas fa-arrow-left"></i></a>
+    <a class="ab-logo" href="index.html" aria-label="TakiDoc, accueil"><span class="taki">Taki</span><span class="doc">Doc</span></a>
+    <div class="ab-doc">
+      <div class="doc-title" id="header-doc-title">Chargement…</div>
+      <div class="doc-status" id="header-doc-status"><i class="fas fa-circle-check"></i><span>Prêt</span></div>
+    </div>
+    <div class="ab-space"></div>
+    <button class="ab-btn" id="dz-help-btn" type="button" title="Tout ce que tu peux faire (touche ?)" aria-haspopup="dialog"><i class="fas fa-circle-question"></i><span class="lbl">Astuces</span></button>
+    <div class="ab-progress" id="appProgress" title="Champs personnalisés" aria-live="polite">
+      <span class="ring" id="ringFill" style="--p:0"></span><span><b id="ringText">0/0</b> champs</span>
+    </div>
+    <button class="ab-btn" id="app-save" type="button" title="Enregistrer le brouillon (Ctrl+S)"><i class="fas fa-floppy-disk"></i><span class="lbl">Brouillon</span></button>
+    <button class="ab-btn" id="panel-toggle" type="button" title="Afficher ou masquer le panneau" aria-label="Afficher ou masquer le panneau" aria-pressed="false"><i class="fas fa-table-columns"></i><span class="lbl">Panneau</span></button>
+    <button class="ab-btn p" id="header-download-btn" type="button"><i class="fas fa-download"></i><span class="lbl">Télécharger</span></button>
+  </header>
+
+  <div class="shell">
+
+    <!-- ===== Rail d'outils (ordinateur) / barre d'onglets (mobile) ===== -->
+    <nav class="rail" aria-label="Outils de l’éditeur">
+      <button class="tab-btn active" type="button" data-tab="fields" data-title="Contenu"><i class="fas fa-pen-to-square"></i><span>Contenu</span></button>
+      <button class="tab-btn" type="button" data-tab="design" data-title="Design"><i class="fas fa-palette"></i><span>Design</span></button>
+      <button class="tab-btn" type="button" data-tab="export" data-title="Export"><i class="fas fa-file-export"></i><span>Export</span></button>
+      <span class="rail-sp"></span>
+      <button class="rail-dl" type="button" id="mobileBtnDownload" aria-label="Télécharger le document"><i class="fas fa-download"></i><span>Télécharger</span></button>
+    </nav>
+
+    <!-- ===== Panneau (feuille sur mobile) ===== -->
+    <aside class="panel" id="editorSidebar" aria-label="Réglages du document">
+      <div class="sheet-handle" id="sheetHandle"></div>
+      <div class="panel-head">
+        <div class="ph-txt"><h2 id="panelTitle">Contenu</h2><p id="panelSub">Remplis les champs : le document se met à jour en direct.</p></div>
+        <button type="button" id="sheetClose" aria-label="Fermer le panneau"><i class="fas fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-content">
+
+        <!-- CONTENU -->
+        <div id="tab-fields" class="tab-pane active">
+          <details class="tpl-card">
+            <summary><h3 id="sidebar-template-name">Nom du document</h3><i class="fas fa-chevron-down"></i></summary>
+            <p id="sidebar-template-desc">Description du modèle…</p>
+          </details>
+          <label class="fsearch"><i class="fas fa-magnifying-glass"></i><input id="field-search" type="search" placeholder="Rechercher un champ…" aria-label="Rechercher un champ" autocomplete="off"></label>
+          <div class="fprog" id="fprog">
+            <div><span><b id="fprog-text">0 / 0</b> champs personnalisés</span><span id="fprog-pct">0 %</span></div>
+            <div class="bar"><i id="fprog-fill"></i></div>
+          </div>
+          <form id="fields-form" onsubmit="return false"></form>
+          <p class="field-empty" id="field-empty" hidden>Aucun champ ne correspond à ta recherche.</p>
+        </div>
+
+        <!-- DESIGN -->
+        <div id="tab-design" class="tab-pane">
+          <div class="design-section" id="design-photo-section" style="display:none">
+            <h4><i class="fas fa-image"></i> Photo</h4>
+            <div class="photo-uploader">
+              <div class="photo-preview" id="photo-preview-area"><i class="fas fa-user-circle"></i><span>Aucune photo</span></div>
+              <input type="file" id="photo-input" accept="image/*" hidden>
+              <label for="photo-input" class="btn-upload"><i class="fas fa-cloud-arrow-up"></i> Choisir une image</label>
+              <button id="photo-remove" type="button" class="btn-text-danger" style="display:none"><i class="fas fa-trash"></i> Supprimer la photo</button>
+            </div>
+          </div>
+
+          <div class="design-section" id="design-color-section" style="display:none">
+            <h4><i class="fas fa-palette"></i> Couleur principale</h4>
+            <div class="color-picker-advanced">
+              <input type="color" id="color-picker" value="#0F172A" aria-label="Choisir la couleur principale">
+              <div class="color-hex-display" id="color-hex">#0F172A</div>
+            </div>
+            <div class="color-presets" id="color-presets">
+              <button type="button" class="color-preset" data-color="#0F172A" style="background:#0F172A" aria-label="Bleu nuit"></button>
+              <button type="button" class="color-preset" data-color="#FF6B35" style="background:#FF6B35" aria-label="Orange"></button>
+              <button type="button" class="color-preset" data-color="#004E89" style="background:#004E89" aria-label="Bleu"></button>
+              <button type="button" class="color-preset" data-color="#059669" style="background:#059669" aria-label="Vert"></button>
+              <button type="button" class="color-preset" data-color="#DC2626" style="background:#DC2626" aria-label="Rouge"></button>
+              <button type="button" class="color-preset" data-color="#7C3AED" style="background:#7C3AED" aria-label="Violet"></button>
+              <button type="button" class="color-preset" data-color="#0E7490" style="background:#0E7490" aria-label="Turquoise"></button>
+              <button type="button" class="color-preset" data-color="#BE185D" style="background:#BE185D" aria-label="Rose"></button>
+              <button type="button" class="color-preset" data-color="#B45309" style="background:#B45309" aria-label="Ocre"></button>
+              <button type="button" class="color-preset" data-color="#166534" style="background:#166534" aria-label="Vert forêt"></button>
+              <button type="button" class="color-preset" data-color="#1E3A8A" style="background:#1E3A8A" aria-label="Bleu roi"></button>
+              <button type="button" class="color-preset" data-color="#111827" style="background:#111827" aria-label="Noir"></button>
+            </div>
+          </div>
+
+          <div class="design-section">
+            <h4><i class="fas fa-font"></i> Typographie</h4>
+            <div class="form-group">
+              <label for="font-family-select">Police du document</label>
+              <select id="font-family-select" class="form-control">
+                <option value="'Inter', sans-serif">Inter (moderne)</option>
+                <option value="'Georgia', serif">Georgia (classique)</option>
+                <option value="'Arial', sans-serif">Arial (standard)</option>
+                <option value="'Times New Roman', serif">Times New Roman (formel)</option>
+                <option value="'Courier New', monospace">Courier New (technique)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="design-section">
+            <button type="button" class="btn-line" id="btn-reset-design"><i class="fas fa-rotate-left"></i> Rétablir le design du modèle</button>
+          </div>
+        </div>
+
+        <!-- EXPORT -->
+        <div id="tab-export" class="tab-pane">
+          <div class="export-card">
+            <h4><i class="fas fa-file-arrow-down"></i> Télécharger</h4>
+            <p>Taki prépare ton document avec la mise en page que tu vois à l’écran.</p>
+            <div class="xbtns">
+              <button id="btn-download-pdf" type="button" class="btn btn-primary btn-lg"><i class="fas fa-file-pdf"></i> PDF</button>
+              <button id="btn-download-docx" type="button" class="btn btn-secondary btn-lg"><i class="fas fa-file-word"></i> Word</button>
+            </div>
+            <div class="hint"><i class="fas fa-circle-info"></i><span>Déjà payé ? Retrouve ton document dans <a href="profile.html#documents/bought"><u>Mon espace</u></a> : le retéléchargement est gratuit.</span></div>
+          </div>
+
+          <div class="export-card">
+            <h4><i class="fas fa-floppy-disk"></i> Brouillon</h4>
+            <p>Reprends ton travail plus tard. Il est gardé sur cet appareil et enregistré automatiquement.</p>
+            <button id="btn-save-draft" type="button" class="btn btn-secondary btn-block"><i class="fas fa-floppy-disk"></i> Enregistrer maintenant</button>
+            <button id="btn-load-draft" type="button" class="btn-text-danger" style="display:none"><i class="fas fa-rotate-left"></i> Restaurer le brouillon</button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- ===== Scène du document ===== -->
+    <main class="editor-canvas-area" id="canvasArea">
+      <div class="zoom-controls-floating">
+        <button class="zoom-btn" id="btn-zoom-out" type="button" title="Dézoomer (Ctrl + -)" aria-label="Dézoomer"><i class="fas fa-minus"></i></button>
+        <span class="zoom-level" id="zoom-level">100%</span>
+        <button class="zoom-btn" id="btn-zoom-in" type="button" title="Zoomer (Ctrl + +)" aria-label="Zoomer"><i class="fas fa-plus"></i></button>
+        <button class="zoom-btn" id="btn-zoom-fit" type="button" title="Ajuster à l’écran (Ctrl + 0)" aria-label="Ajuster à l’écran"><i class="fas fa-compress"></i></button>
+      </div>
+      <div class="document-wrapper" id="document-wrapper">
+        <div id="document-canvas" class="document-canvas"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Barre au-dessus du document : zones modifiables et astuce -->
+<div class="dz-bar" id="dz-bar">
+  <div class="dz-chip" id="dz-hint"><i class="fas fa-hand-pointer lead"></i><span>Clique sur un texte du document pour le modifier</span><button type="button" id="dz-hint-close" aria-label="Fermer l’astuce"><i class="fas fa-xmark"></i></button></div>
+  <button class="dz-tool" id="dz-zones" type="button" aria-pressed="false" title="Surligner tout ce qui est modifiable"><i class="fas fa-pen-ruler"></i><span class="t-lbl">Zones modifiables</span></button>
+</div>
+
+<!-- Fenêtre Astuces -->
+<div class="dz-overlay" id="dz-help" role="dialog" aria-modal="true" aria-labelledby="dz-title" aria-hidden="true">
+  <div class="dz-dialog">
+    <div class="dz-head">
+      <div><h3 id="dz-title">Tout ce que tu peux faire</h3><p>Chaque outil de l’éditeur, et où le trouver.</p></div>
+      <button type="button" id="dz-help-close" aria-label="Fermer"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="dz-grid">
+      <div class="dz-card"><span class="ic"><i class="fas fa-hand-pointer"></i></span><h4>Modifier directement</h4><p>Clique sur n’importe quel texte du document et écris. Les icônes et images restent protégées.</p><button type="button" data-dz="zones">Montrer les zones</button></div>
+      <div class="dz-card"><span class="ic"><i class="fas fa-pen-to-square"></i></span><h4>Remplir les champs</h4><p>Recherche un champ, suis ta progression : le champ que tu modifies s’éclaire dans le document.</p><button type="button" data-dz="fields">Ouvrir Contenu</button></div>
+      <div class="dz-card"><span class="ic"><i class="fas fa-palette"></i></span><h4>Couleur, police, photo</h4><p>Une couleur principale change tout le document d’un clic. Rétablis le design du modèle à tout moment.</p><button type="button" data-dz="design">Ouvrir Design</button></div>
+      <div class="dz-card"><span class="ic"><i class="fas fa-file-export"></i></span><h4>Télécharger</h4><p>PDF ou Word, avec la mise en page que tu vois. Déjà payé : le retéléchargement est gratuit.</p><button type="button" data-dz="export">Ouvrir Export</button></div>
+      <div class="dz-card"><span class="ic"><i class="fas fa-magnifying-glass-plus"></i></span><h4>Zoom et pages</h4><p>Zoome, ajuste le document à l’écran et vois sur quelle page tu te trouves.</p><button type="button" data-dz="fit">Ajuster à l’écran</button></div>
+      <div class="dz-card"><span class="ic"><i class="fas fa-floppy-disk"></i></span><h4>Brouillon</h4><p>Enregistré automatiquement sur cet appareil. Tu peux le restaurer depuis l’onglet Export.</p><button type="button" data-dz="save">Enregistrer maintenant</button></div>
+      <div class="dz-card" data-dz-card="taki"><span class="ic"><i class="fas fa-comment-dots"></i></span><h4>Taki</h4><p>Ton compagnon en bas à droite : menu rapide, conseils, et mode discret s’il parle trop.</p><button type="button" data-dz="taki">Parler à Taki</button></div>
+    </div>
+    <div class="dz-keys">
+      <span><kbd>Ctrl</kbd>+<kbd>S</kbd> enregistrer</span>
+      <span><kbd>Ctrl</kbd>+<kbd>+</kbd>/<kbd>-</kbd> zoom</span>
+      <span><kbd>Ctrl</kbd>+<kbd>0</kbd> ajuster</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler dans le texte</span>
+      <span><kbd>?</kbd> ouvrir cette fenêtre</span>
+    </div>
+  </div>
+</div>
+
+<!-- Connexion requise -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-icon"><i class="fas fa-user-circle"></i></div>
+      <h3>Connecte-toi pour sauvegarder</h3>
+    </div>
+    <div class="modal-body"><p>Pour retrouver ton document dans ton espace personnel et l’historique de tes téléchargements, connecte-toi ou crée un compte.</p></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="loginModalClose" type="button">Continuer sans compte</button>
+      <a href="auth.html?action=login" class="btn btn-primary">Se connecter</a>
+    </div>
+  </div>
+</div>
+
+<div class="editor-toast" id="editorToast"></div>
+
+<!-- Taki : compagnon (en bas à droite) et conteur (au centre pendant la génération) -->
+<div id="taki-container" hidden></div>
+<div class="tk-bubble" id="tkBubble" role="status" aria-live="polite"></div>
+<div class="tk-panel" id="tkPanel" hidden>
+  <strong>Salut, je suis Taki !</strong>
+  <span id="tkTip">Je t’aide à finir ton document.</span>
+  <button class="it" type="button" data-tk="download"><i class="fas fa-download"></i>Télécharger mon document</button>
+  <button class="it" type="button" data-tk="save"><i class="fas fa-floppy-disk"></i>Enregistrer le brouillon</button>
+  <button class="it" type="button" data-tk="fit"><i class="fas fa-compress"></i>Ajuster à l’écran</button>
+  <a class="it" href="profile.html#documents/bought"><i class="fas fa-folder-open"></i>Mes documents payés</a>
+  <div class="tk-keys"><kbd>Ctrl</kbd>+<kbd>S</kbd> enregistrer · <kbd>Ctrl</kbd>+<kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>Ctrl</kbd>+<kbd>0</kbd> ajuster</div>
+  <label class="tk-quiet"><span>Taki commente mes actions</span><input type="checkbox" id="tkTalk" checked></label>
+</div>
+
+<script type="module" src="js/editor.js"></script>
+<script type="module" src="js/editor-responsive.js"></script>
+<script type="module" src="js/editor-v2.js"></script>
+</body>
+</html>
