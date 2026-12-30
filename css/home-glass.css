@@ -1,0 +1,42 @@
+/* TakiDoc accueil - verre fonce, comme l'editeur */
+html { background: #141c3a !important; }
+html body.app-home { background: radial-gradient(420px 300px at 8% 0, #ff6b35 0, transparent 70%),
+  radial-gradient(460px 340px at 95% 6%, #7c5cff 0, transparent 70%),
+  radial-gradient(700px 520px at 55% 105%, #0fb5a6 0, transparent 70%), #141c3a !important;
+  background-attachment: fixed !important; }
+
+html body.app-home #td-header-container .td-h, html body.app-home #chipsBar,
+html body.app-home .app-rail, html body.app-home .tab {
+  background: rgba(20,28,58,.55) !important; border-color: rgba(255,255,255,.22) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+html body.app-home #td-header-container .td-h { border-radius: 0 0 24px 24px;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.25), 0 10px 30px rgba(0,0,0,.25) !important; }
+html body.app-home #td-header-container .td-logo,
+html body.app-home #td-header-container .td-logo span:not(.td-logo-taki),
+html body.app-home #td-header-container .td-nav .td-nl,
+html body.app-home #td-header-container .td-act > .td-ib,
+html body.app-home #td-header-container .td-in > .td-ib { color: #fff !important; }
+html body.app-home #td-header-container .td-logo .td-logo-taki { color: #ff9a6e !important; }
+html body.app-home #td-header-container .td-nav .td-nl:hover { background: rgba(255,255,255,.16) !important; }
+html body.app-home #td-header-container .td-sf { background: rgba(255,255,255,.92) !important; border-radius: 999px !important; }
+
+html body.app-home #chipsBar .c { background: rgba(255,255,255,.14) !important; border: 1px solid rgba(255,255,255,.28) !important; color: #fff !important; }
+html body.app-home #chipsBar .c i { color: inherit !important; }
+html body.app-home #chipsBar .c.on { background: #fff !important; color: #141c3a !important; }
+
+html body.app-home .app-rail a, html body.app-home .app-rail button { color: #e6eaf7 !important; }
+html body.app-home .app-rail .on { background: #ff6b35 !important; color: #fff !important; }
+html body.app-home .tab button { color: #e6eaf7 !important; background: transparent !important; }
+html body.app-home .tab button.on { background: #fff !important; color: #141c3a !important; border-radius: 16px; }
+
+/* Cartes claires : les apercus et les prix restent lisibles */
+html body.app-home #grid .pin { background: rgba(255,255,255,.93) !important; border: 1px solid #fff;
+  border-radius: 22px; padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+html body.app-home #grid .pin .media { border-radius: 16px; }
+html body.app-home #grid .pin .info { padding: 8px 6px 4px; }
+
+html body.app-home .tb, html body.app-home .count, html body.app-home .end { color: rgba(255,255,255,.85) !important; }
+html body.app-home .ft { background: rgba(255,255,255,.92) !important; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html body.app-home #td-header-container .td-h, html body.app-home #chipsBar, html body.app-home .tab { background: #141c3a !important; } }
